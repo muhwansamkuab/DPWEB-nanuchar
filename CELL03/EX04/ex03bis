@@ -1,0 +1,50 @@
+$(function () {
+    var list = $("#ft_list");
+
+    function saveCookie() {
+        var todos = [];
+        list.children().each(function () {
+            todos.push($(this).text());
+        });
+        var value = encodeURIComponent(JSON.stringify(todos));
+        document.cookie = "todos=" + value + "; max-age=31536000; path=/";
+    }
+
+    function loadCookie() {
+        var cookies = document.cookie.split("; ");
+        for (var i = 0; i < cookies.length; i++) {
+            if (cookies[i].indexOf("todos=") === 0) {
+                try {
+                    return JSON.parse(decodeURIComponent(cookies[i].substring(6)));
+                } catch (e) {
+                    return [];
+                }
+            }
+        }
+        return [];
+    }
+
+    function addTodo(text) {
+        var item = $("<div></div>").text(text);
+        item.on("click", function () {
+            if (confirm("Do you want to remove this to-do?")) {
+                item.remove();
+                saveCookie();
+            }
+        });
+        list.prepend(item);
+    }
+
+    $("#new").on("click", function () {
+        var text = prompt("New TO DO:");
+        if (text !== null && text.trim() !== "") {
+            addTodo(text.trim());
+            saveCookie();
+        }
+    });
+
+    var saved = loadCookie();
+    for (var i = saved.length - 1; i >= 0; i--) {
+        addTodo(saved[i]);
+    }
+});
